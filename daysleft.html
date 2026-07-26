@@ -1,13 +1,11 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>Countdown</title>
-<style>
-body{margin:0;background:#0d1117;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden;font-family:Arial,sans-serif}
-.wrap{display:flex;gap:10px}
-.card{position:relative;width:90px;height:100px;background:#1b212b;border:1px solid #343a46;border-radius:16px;color:#fff}
-.num{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:46px;font-weight:700;line-height:1}
-
-.label{position:absolute;bottom:8px;width:100%;text-align:center;color:#aab3bc;font-size:11px;letter-spacing:1px}
-</style></head><body><div class="wrap" id="w"></div>
+<style>body{margin:0;background:#191919;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden;font-family:Inter,Arial,sans-serif}
+.wrap{display:flex;gap:12px}
+.card{position:relative;width:92px;height:102px;background:#202422;border:1px solid #2b332f;border-radius:18px;color:#fff;box-shadow:0 0 12px rgba(74,222,128,.08),0 8px 18px rgba(0,0,0,.35)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:#4ADE80;border-radius:18px 18px 0 0}
+.num{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:46px;font-weight:700;line-height:1;color:#4ADE80}
+.label{position:absolute;bottom:10px;width:100%;text-align:center;color:#A7F3D0;font-size:11px;letter-spacing:1px;text-transform:uppercase}</style></head><body><div class="wrap" id="w"></div>
 <script>
 ["Days","Hours","Mins","Secs"].forEach((l,i)=>w.insertAdjacentHTML("beforeend",`<div class="card"><div class="num" id="n${i}">00</div><div class="label">${l}</div></div>`));
 const target=new Date(2026,11,31,23,59,59).getTime();
