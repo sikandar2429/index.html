@@ -2,150 +2,220 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aesthetic Button Bar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEE 2027 Countdown & Quick Links</title>
 <style>
-* {
+  * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
+  }
 
-body {
+  body {
     width: 100vw;
     height: 100vh;
+    background: #191919;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: #191919; /* Warm off-black background */
+    gap: 22px;
     overflow: hidden;
     user-select: none;
-}
+    font-family: Inter, Arial, sans-serif;
+  }
 
-/* Flex container with balanced spacing */
-.button-container {
+  /* Countdown Cards */
+  .wrap {
+    display: flex;
+    gap: 12px;
+  }
+
+  .card {
+    position: relative;
+    width: 92px;
+    height: 102px;
+    background: #202422;
+    border: 1px solid #2b332f;
+    border-radius: 18px;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.08), 0 8px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #4ADE80;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .num {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1;
+    color: #4ADE80;
+  }
+
+  .label {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    color: #A7F3D0;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Button Bar */
+  .button-container {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 12px; /* Balanced gap between buttons */
-    flex-wrap: nowrap; 
-}
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
 
-/* Perfectly balanced capsule button styling */
-.button-link {
+  .button-link {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px; 
-    padding: 8px 16px; /* Clean, highly readable proportions */
+    gap: 8px;
+    padding: 8px 16px;
     background: transparent;
-    border: 1px solid #1c3d2d; 
-    border-radius: 50px; 
+    border: 1px solid #1c3d2d;
+    border-radius: 50px;
     text-decoration: none;
     transition: all 0.2s ease-in-out;
     cursor: pointer;
-}
+  }
 
-/* Icons scaled to an optimal 20px */
-.icon-svg {
+  .icon-svg {
     width: 20px;
     height: 20px;
     display: block;
-}
+  }
 
-.youtube-icon {
+  .youtube-icon {
     width: 20px;
     height: auto;
-}
+  }
 
-.examside-icon {
+  .examside-icon {
     font-family: 'Courier New', Courier, monospace;
-    font-size: 11px; 
+    font-size: 11px;
     font-weight: bold;
     color: #ffffff;
-    background: #0073e6; 
+    background: #0073e6;
     border-radius: 50%;
-    width: 20px; 
+    width: 20px;
     height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-}
+  }
 
-/* Custom icon styling for Examtro */
-.examtro-icon {
+  .examtro-icon {
     font-family: 'Courier New', Courier, monospace;
-    font-size: 11px; 
+    font-size: 11px;
     font-weight: bold;
     color: #ffffff;
-    background: #8A2BE2; /* Vibrant purple signature style for Examtro */
+    background: #8A2BE2;
     border-radius: 50%;
-    width: 20px; 
+    width: 20px;
     height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-}
+  }
 
-/* Typography set to a crisp, standard font size */
-.button-text {
+  .button-text {
     font-family: 'Courier New', Courier, monospace;
-    font-size: 14px; 
+    font-size: 14px;
     color: #ffffff;
     letter-spacing: 0.5px;
     white-space: nowrap;
-}
+  }
 
-/* Hover state */
-.button-link:hover {
-    background: rgba(77, 171, 122, 0.05); 
-    border-color: #4DAB7A; 
+  .button-link:hover {
+    background: rgba(77, 171, 122, 0.05);
+    border-color: #4DAB7A;
     box-shadow: 0 0 10px rgba(77, 171, 122, 0.15);
-}
+  }
 </style>
 </head>
 <body>
 
-<div class="button-container">
+  <!-- Countdown Timer -->
+  <div class="wrap" id="w"></div>
 
+  <!-- Quick Action Buttons -->
+  <div class="button-container">
     <!-- 1. YouTube Button -->
     <a href="https://www.youtube.com" target="_blank" class="button-link">
-        <svg class="youtube-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.517 3.545 12 3.545 12 3.545s-7.516 0-9.387.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.871.507 9.388.507 9.388.507s7.516 0 9.387-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837z" fill="#FF0000"/>
-            <path d="M9.545 8.668V15.332L15.364 12L9.545 8.668Z" fill="white"/>
-        </svg>
-        <span class="button-text">Youtube</span>
+      <svg class="youtube-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.517 3.545 12 3.545 12 3.545s-7.516 0-9.387.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.871.507 9.388.507 9.388.507s7.516 0 9.387-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837z" fill="#FF0000"/>
+        <path d="M9.545 8.668V15.332L15.364 12L9.545 8.668Z" fill="white"/>
+      </svg>
+      <span class="button-text">Youtube</span>
     </a>
 
     <!-- 2. PW Button -->
     <a href="https://www.pw.live" target="_blank" class="button-link">
-        <svg class="icon-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="50" cy="50" r="48" fill="#0D0D0D"/>
-            <text x="49" y="62" 
-                  font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" 
-                  font-size="36" 
-                  font-weight="900" 
-                  fill="#FFFFFF" 
-                  text-anchor="middle" 
-                  letter-spacing="-1.5px">PW</text>
-        </svg>
-        <span class="button-text">PW</span>
+      <svg class="icon-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#0D0D0D"/>
+        <text x="49" y="62"
+              font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+              font-size="36"
+              font-weight="900"
+              fill="#FFFFFF"
+              text-anchor="middle"
+              letter-spacing="-1.5px">PW</text>
+      </svg>
+      <span class="button-text">PW</span>
     </a>
 
     <!-- 3. ExamSide Button -->
     <a href="https://examside.com" target="_blank" class="button-link">
-        <div class="examside-icon">ES</div>
-        <span class="button-text">ExamSide</span>
+      <div class="examside-icon">ES</div>
+      <span class="button-text">ExamSide</span>
     </a>
 
     <!-- 4. Examtro Button -->
     <a href="https://examtro.online" target="_blank" class="button-link">
-        <div class="examtro-icon">ET</div>
-        <span class="button-text">Examtro</span>
+      <div class="examtro-icon">ET</div>
+      <span class="button-text">Examtro</span>
     </a>
+  </div>
 
-</div>
-
+<script>
+  const w = document.getElementById("w");
+  ["Days", "Hours", "Mins", "Secs"].forEach((l, i) =>
+    w.insertAdjacentHTML("beforeend", `<div class="card"><div class="num" id="n${i}">00</div><div class="label">${l}</div></div>`)
+  );
+  const target = new Date(2027, 0, 20, 0, 0, 0).getTime();
+  function tick() {
+    let d = Math.max(0, target - Date.now());
+    let vals = [
+      Math.floor(d / 86400000),
+      Math.floor((d % 86400000) / 3600000),
+      Math.floor((d % 3600000) / 60000),
+      Math.floor((d % 60000) / 1000)
+    ];
+    vals.forEach((v, i) => (document.getElementById("n" + i).textContent = String(v).padStart(2, "0")));
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
 </body>
 </html>
