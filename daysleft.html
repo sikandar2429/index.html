@@ -8,7 +8,7 @@
 .label{position:absolute;bottom:10px;width:100%;text-align:center;color:#A7F3D0;font-size:11px;letter-spacing:1px;text-transform:uppercase}</style></head><body><div class="wrap" id="w"></div>
 <script>
 ["Days","Hours","Mins","Secs"].forEach((l,i)=>w.insertAdjacentHTML("beforeend",`<div class="card"><div class="num" id="n${i}">00</div><div class="label">${l}</div></div>`));
-const target=new Date(2026,11,31,23,59,59).getTime();
+const target=new Date(2027,0,20,0,0,0).getTime();
 function tick(){
  let d=Math.max(0,target-Date.now());
  let vals=[
