@@ -2,199 +2,288 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aesthetic Minimalist Clock</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimalist Clock & Quick Links</title>
 <style>
-*{
+  * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
+  }
 
-body {
+  body {
     width: 100vw;
     height: 100vh;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: #191919; 
+    gap: 24px;
+    background: #191919;
     overflow: hidden;
     user-select: none;
-}
+  }
 
-.clock {
+  /* Minimalist Analog + Digital Clock */
+  .clock {
     width: 260px;
     height: 260px;
     position: relative;
-}
+  }
 
-/* 12 Hour Ticks */
-.ticks {
+  .ticks {
     position: absolute;
     width: 100%;
     height: 100%;
-}
+  }
 
-/* Standard Minor Ticks (1, 2, 4, 5, 7, 8, 10, 11) */
-.tick {
+  .tick {
     position: absolute;
     width: 1.5px;
     height: 10px;
-    background: #ffffff; /* Changed color to white */
-    opacity: 0.4; /* Slightly lowered opacity for a cleaner look */
+    background: #ffffff;
+    opacity: 0.4;
     left: 50%;
     top: 0;
-    transform-origin: 50% 130px; 
+    transform-origin: 50% 130px;
     margin-left: -0.75px;
-}
+  }
 
-/* Major Ticks (12, 3, 6, 9) */
-.tick.major {
-    height: 14px; 
-    opacity: 0.8;  
-}
+  .tick.major {
+    height: 14px;
+    opacity: 0.8;
+  }
 
-/* Hands Configuration */
-.hand-container {
+  .hand-container {
     position: absolute;
     top: 50%;
     left: 50%;
     width: 0;
     height: 0;
-}
+  }
 
-.hand {
+  .hand {
     position: absolute;
     left: 50%;
-    background: #ffffff; /* Changed color to white */
-}
+    background: #ffffff;
+  }
 
-.hour {
+  .hour {
     width: 3.5px;
-    height: 75px; 
-    bottom: -15px; 
+    height: 75px;
+    bottom: -15px;
     transform-origin: 50% calc(100% - 15px);
     margin-left: -1.75px;
     opacity: 0.95;
     border-radius: 10px;
-}
+  }
 
-.minute {
+  .minute {
     width: 2.2px;
-    height: 110px; 
-    bottom: -15px; 
+    height: 110px;
+    bottom: -15px;
     transform-origin: 50% calc(100% - 15px);
     margin-left: -1.1px;
     opacity: 0.85;
     border-radius: 10px;
-}
+  }
 
-/* Proportioned elegant second hand */
-.second {
+  .second {
     width: 1px;
-    height: 115px; 
-    bottom: -20px; 
+    height: 115px;
+    bottom: -20px;
     transform-origin: 50% calc(100% - 20px);
     margin-left: -0.5px;
-    opacity: 0.5; 
-    background: #ffffff; /* Changed color to white */
-}
+    opacity: 0.5;
+    background: #ffffff;
+  }
 
-/* Solid Aesthetic Pivot Dot */
-.center-dot {
+  .center-dot {
     position: absolute;
     width: 8px;
     height: 8px;
-    background: #ffffff; /* Changed color to white */
+    background: #ffffff;
     border-radius: 50%;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
     z-index: 10;
-}
+  }
 
-/* Shifted Display Info Layout */
-.center {
+  .center {
     position: absolute;
     left: 50%;
-    top: 62%; 
+    top: 62%;
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 5; 
-}
+    z-index: 5;
+  }
 
-/* Updated Typography */
-.time {
+  .time {
     font-family: 'Courier New', Courier, monospace;
     font-size: 27px;
     font-weight: normal;
     letter-spacing: 0.5px;
-    color: #ffffff; /* Changed color to white */
+    color: #ffffff;
     white-space: nowrap;
-}
+  }
 
-.date {
+  .date {
     margin-top: 4px;
     font-family: 'Courier New', Courier, monospace;
     font-size: 15px;
     font-weight: normal;
-    color: #a0a0a0; /* Changed to an elegant muted light-grey/white */
+    color: #a0a0a0;
     white-space: nowrap;
-}
+  }
+
+  /* Quick Links Button Bar */
+  .button-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+
+  .button-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid #1c3d2d;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+  }
+
+  .icon-svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  .examside-icon {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    font-weight: bold;
+    color: #ffffff;
+    background: #0073e6;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .examtro-icon {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    font-weight: bold;
+    color: #ffffff;
+    background: #8A2BE2;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .button-text {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .button-link:hover {
+    background: rgba(77, 171, 122, 0.05);
+    border-color: #4DAB7A;
+    box-shadow: 0 0 10px rgba(77, 171, 122, 0.15);
+  }
 </style>
 </head>
-
 <body>
 
-<div class="clock">
-    <!-- Hour Ticks -->
+  <!-- Clock -->
+  <div class="clock">
     <div class="ticks" id="ticks"></div>
 
-    <!-- Clock Hands -->
     <div class="hand-container">
-        <div id="hour" class="hand hour"></div>
-        <div id="minute" class="hand minute"></div>
-        <div id="second" class="hand second"></div>
+      <div id="hour" class="hand hour"></div>
+      <div id="minute" class="hand minute"></div>
+      <div id="second" class="hand second"></div>
     </div>
-    
-    <!-- Central Pivot Dot -->
+
     <div class="center-dot"></div>
 
-    <!-- Digital Overlay -->
     <div class="center">
-        <div class="time" id="digital"></div>
-        <div class="date" id="date"></div>
+      <div class="time" id="digital"></div>
+      <div class="date" id="date"></div>
     </div>
-</div>
+  </div>
+
+  <!-- Quick Action Buttons -->
+  <div class="button-container">
+    <!-- 1. PW Button -->
+    <a href="https://www.pw.live" target="_blank" class="button-link">
+      <svg class="icon-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#0D0D0D"/>
+        <text x="49" y="62"
+              font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+              font-size="36"
+              font-weight="900"
+              fill="#FFFFFF"
+              text-anchor="middle"
+              letter-spacing="-1.5px">PW</text>
+      </svg>
+      <span class="button-text">PW</span>
+    </a>
+
+    <!-- 2. ExamSide Button -->
+    <a href="https://examside.com" target="_blank" class="button-link">
+      <div class="examside-icon">ES</div>
+      <span class="button-text">ExamSide</span>
+    </a>
+
+    <!-- 3. Examtro Button -->
+    <a href="https://examtro.online" target="_blank" class="button-link">
+      <div class="examtro-icon">ET</div>
+      <span class="button-text">Examtro</span>
+    </a>
+  </div>
 
 <script>
-// Generate 12 dial ticks dynamically
-const ticksContainer = document.getElementById("ticks");
-for (let i = 0; i < 12; i++) {
+  const ticksContainer = document.getElementById("ticks");
+  for (let i = 0; i < 12; i++) {
     const tick = document.createElement("div");
     tick.className = "tick";
-    
     if (i % 3 === 0) {
-        tick.classList.add("major");
+      tick.classList.add("major");
     }
-    
     tick.style.transform = `rotate(${i * 30}deg)`;
     ticksContainer.appendChild(tick);
-}
+  }
 
-function update(){
+  function update() {
     const now = new Date();
 
-    let h = now.getHours();
+    const h = now.getHours();
     const m = now.getMinutes();
     const s = now.getSeconds();
-    const ms = now.getMilliseconds(); 
-    
-    const ampm = h >= 12 ? 'PM' : 'AM'; 
+    const ms = now.getMilliseconds();
+
+    const ampm = h >= 12 ? 'PM' : 'AM';
     const displayHour = h % 12 === 0 ? 12 : h % 12;
 
     const secondAngle = (s * 6) + (ms * 0.006);
@@ -213,15 +302,15 @@ function update(){
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    document.getElementById("date").textContent = 
-        days[now.getDay()] + " " + 
-        months[now.getMonth()] + " " + 
-        now.getDate();
-        
-    requestAnimationFrame(update);
-}
+    document.getElementById("date").textContent =
+      days[now.getDay()] + " " +
+      months[now.getMonth()] + " " +
+      now.getDate();
 
-requestAnimationFrame(update);
+    requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
 </script>
 
 </body>
