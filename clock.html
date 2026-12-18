@@ -1,228 +1,627 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flip Clock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Matched to your Notion page & monochrome wave banner */
+      --bg-pure: #191919;
+      --card-bg: #1e201f;
+      --card-bg-bottom: #262827;
+      --card-border: #3d3e3e;
+      --digit-top: #b8b8b8;
+      --digit-bottom: #e5e5e5;
+      --period-color: #8a8a8a;
+      --split-line: #0f1110;
+      /* Fit both tall standalone windows and short Notion embed iframes */
+      --card-size: clamp(88px, min(42vw, 76vh), 420px);
+      --card-radius: clamp(12px, calc(var(--card-size) * 0.085), 34px);
+      --digit-size: calc(var(--card-size) * 0.62);
+      --flip-duration: 0.6s;
+    }
 
-<title>Minimal Clock</title>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-<style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      background-color: var(--bg-pure);
+      color: var(--digit-bottom);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  background: transparent !important;
-}
+    /* Compact Notion embed layout when height is short */
+    @media (max-height: 240px) {
+      :root {
+        --card-size: clamp(68px, min(42vw, 82vh), 190px);
+      }
+      .controls-bar {
+        bottom: 6px;
+        padding: 3px 6px;
+        gap: 4px;
+      }
+      .control-btn {
+        padding: 3px 7px;
+        font-size: 10px;
+      }
+    }
 
-body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  user-select: none;
-}
+    .clock-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, calc(var(--card-size) * 0.065), 26px);
+      width: 100%;
+      height: 100%;
+      padding: clamp(6px, 3vh, 20px);
+    }
 
-.clock {
-  width: 260px;
-  height: 260px;
-  position: relative;
-}
+    .flip-card {
+      position: relative;
+      width: var(--card-size);
+      height: var(--card-size);
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      perspective: calc(var(--card-size) * 3.5);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
 
-.ticks {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
+    .period-label {
+      position: absolute;
+      top: clamp(6px, 5.5%, 28px);
+      left: clamp(8px, 6.2%, 32px);
+      z-index: 30;
+      font-size: clamp(10px, calc(var(--card-size) * 0.088), 36px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--period-color);
+      line-height: 1;
+      pointer-events: none;
+    }
 
-.tick {
-  position: absolute;
-  width: 1.5px;
-  height: 9px;
-  background: var(--clock-color);
-  opacity: 0.35;
-  left: 50%;
-  top: 0;
-  transform-origin: 50% 130px;
-  margin-left: -0.75px;
-}
+    .seconds-label {
+      position: absolute;
+      bottom: clamp(6px, 4.5%, 22px);
+      right: clamp(8px, 5.5%, 28px);
+      z-index: 30;
+      font-size: clamp(9px, calc(var(--card-size) * 0.068), 26px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      color: var(--period-color);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
 
-.tick.major {
-  height: 14px;
-  opacity: 0.8;
-}
+    .show-seconds .seconds-label {
+      opacity: 1;
+    }
 
-.hand-container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-}
+    .half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform-style: flat;
+      will-change: transform;
+    }
 
-.hand {
-  position: absolute;
-  left: 50%;
-  background: var(--clock-color);
-  border-radius: 10px;
-}
+    .half-top {
+      top: 0;
+      background-color: var(--card-bg);
+      border-top-left-radius: calc(var(--card-radius) - 1px);
+      border-top-right-radius: calc(var(--card-radius) - 1px);
+      transform-origin: 50% 100%;
+    }
 
-.hour {
-  width: 3.5px;
-  height: 75px;
-  bottom: -15px;
-  transform-origin: 50% calc(100% - 15px);
-  margin-left: -1.75px;
-}
+    .half-bottom {
+      bottom: 0;
+      background-color: var(--card-bg-bottom);
+      border-bottom-left-radius: calc(var(--card-radius) - 1px);
+      border-bottom-right-radius: calc(var(--card-radius) - 1px);
+      transform-origin: 50% 0%;
+    }
 
-.minute {
-  width: 2px;
-  height: 110px;
-  bottom: -15px;
-  transform-origin: 50% calc(100% - 15px);
-  margin-left: -1px;
-  opacity: 0.85;
-}
+    .digit {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: var(--card-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--digit-size);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
 
-.second {
-  width: 1px;
-  height: 115px;
-  bottom: -20px;
-  transform-origin: 50% calc(100% - 20px);
-  margin-left: -0.5px;
-  opacity: 0.5;
-}
+    .half-top .digit {
+      top: 0;
+      color: var(--digit-top);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
 
-.center-dot {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  background: var(--clock-color);
-  border-radius: 50%;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-}
+    .half-bottom .digit {
+      bottom: 0;
+      color: var(--digit-bottom);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
 
-.center {
-  position: absolute;
-  left: 50%;
-  top: 62%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 5;
-}
+    .half-top::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(229, 229, 229, 0.05) 0%, rgba(0, 0, 0, 0.22) 100%);
+      pointer-events: none;
+    }
 
-.time {
-  font-family: 'Courier New', monospace;
-  font-size: 27px;
-  font-weight: normal;
-  letter-spacing: 0.5px;
-  color: var(--clock-color);
-  white-space: nowrap;
-}
+    .half-bottom::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0%, rgba(229, 229, 229, 0.03) 45%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+    }
 
-.date {
-  margin-top: 5px;
-  font-family: 'Courier New', monospace;
-  font-size: 14px;
-  color: var(--date-color);
-  white-space: nowrap;
-}
+    .flap-top,
+    .flap-bottom {
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --clock-color: #ffffff;
-    --date-color: #777777;
-  }
-}
+    .flap-top { z-index: 20; transform: rotateX(0deg); }
+    .flap-bottom { z-index: 21; transform: rotateX(90deg); }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --clock-color: #191919;
-    --date-color: #777777;
-  }
-}
-</style>
+    .flip-card.is-flipping .flap-top,
+    .flip-card.is-flipping .flap-bottom {
+      visibility: visible;
+    }
+
+    .flip-card.is-flipping .flap-top {
+      animation: foldTop var(--flip-duration) linear forwards;
+    }
+
+    .flip-card.is-flipping .flap-bottom {
+      animation: unfoldBottom var(--flip-duration) linear forwards;
+    }
+
+    .flip-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .flap-top .flip-shadow {
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.78));
+    }
+
+    .flap-bottom .flip-shadow {
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.72));
+    }
+
+    .flip-card.is-flipping .flap-top .flip-shadow {
+      animation: fadeInShadow var(--flip-duration) linear forwards;
+    }
+
+    .flip-card.is-flipping .flap-bottom .flip-shadow {
+      animation: fadeOutShadow var(--flip-duration) linear forwards;
+    }
+
+    @keyframes foldTop {
+      0% { transform: rotateX(0deg); animation-timing-function: ease-in; }
+      50%, 100% { transform: rotateX(-90deg); }
+    }
+
+    @keyframes unfoldBottom {
+      0%, 50% { transform: rotateX(90deg); animation-timing-function: ease-out; }
+      100% { transform: rotateX(0deg); }
+    }
+
+    @keyframes fadeInShadow {
+      0% { opacity: 0; }
+      50%, 100% { opacity: 1; }
+    }
+
+    @keyframes fadeOutShadow {
+      0%, 50% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .hinge-line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: clamp(2px, 0.55%, 3.5px);
+      transform: translateY(-50%);
+      background-color: var(--split-line);
+      z-index: 25;
+      box-shadow: 0 1px 1px rgba(229, 229, 229, 0.08), 0 2px 6px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+    }
+
+    .hinge-line::before,
+    .hinge-line::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: clamp(4px, 1.2%, 7px);
+      height: clamp(8px, 2.5%, 14px);
+      transform: translateY(-50%);
+      background: #141615;
+      border-radius: 2px;
+    }
+    .hinge-line::before { left: 0; }
+    .hinge-line::after { right: 0; }
+
+    /* Completely transparent at rest; shown briefly only on active pointer inside frame */
+    .controls-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 9999px;
+      background: rgba(30, 32, 31, 0.92);
+      border: 1px solid rgba(198, 198, 198, 0.16);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 50;
+    }
+
+    .controls-bar.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .control-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #a8a8a8;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .control-btn:hover {
+      color: #e5e5e5;
+      background: rgba(229, 229, 229, 0.08);
+    }
+
+    .control-btn[aria-pressed="true"] {
+      color: #e5e5e5;
+      background: rgba(229, 229, 229, 0.14);
+      border-color: rgba(229, 229, 229, 0.2);
+    }
+
+    .is-embedded #toggle-fullscreen {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(30, 32, 31, 0.95);
+      border: 1px solid rgba(198, 198, 198, 0.18);
+      color: #e5e5e5;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
-
 <body>
+  <main class="clock-stage" aria-label="Flip clock">
+    <section class="flip-card" id="hours-card" aria-label="Hours">
+      <span class="period-label" id="period-label">PM</span>
+      <div class="half half-top"><span class="digit" data-role="static-top">5</span></div>
+      <div class="half half-bottom"><span class="digit" data-role="static-bottom">5</span></div>
+      <div class="half half-top flap-top"><span class="digit" data-role="flap-top">5</span><div class="flip-shadow"></div></div>
+      <div class="half half-bottom flap-bottom"><span class="digit" data-role="flap-bottom">5</span><div class="flip-shadow"></div></div>
+      <div class="hinge-line"></div>
+    </section>
 
-<div class="clock">
-  <div class="ticks" id="ticks"></div>
+    <section class="flip-card" id="minutes-card" aria-label="Minutes">
+      <div class="half half-top"><span class="digit" data-role="static-top">10</span></div>
+      <div class="half half-bottom"><span class="digit" data-role="static-bottom">10</span></div>
+      <div class="half half-top flap-top"><span class="digit" data-role="flap-top">10</span><div class="flip-shadow"></div></div>
+      <div class="half half-bottom flap-bottom"><span class="digit" data-role="flap-bottom">10</span><div class="flip-shadow"></div></div>
+      <div class="hinge-line"></div>
+      <span class="seconds-label" id="seconds-label" aria-hidden="true">00</span>
+    </section>
+  </main>
 
-  <div class="hand-container">
-    <div id="hour" class="hand hour"></div>
-    <div id="minute" class="hand minute"></div>
-    <div id="second" class="hand second"></div>
-  </div>
+  <nav class="controls-bar" id="controls-bar" aria-label="Clock controls">
+    <button type="button" class="control-btn" id="toggle-format" aria-pressed="false">12H</button>
+    <button type="button" class="control-btn" id="toggle-seconds" aria-pressed="false">SEC</button>
+    <button type="button" class="control-btn" id="toggle-sound" aria-pressed="false">SOUND</button>
+    <button type="button" class="control-btn" id="test-flip">FLIP</button>
+    <button type="button" class="control-btn" id="toggle-fullscreen" aria-pressed="false">FULL</button>
+  </nav>
 
-  <div class="center-dot"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div class="center">
-    <div class="time" id="digital"></div>
-    <div class="date" id="date"></div>
-  </div>
-</div>
+  <script>
+    (function () {
+      'use strict';
 
-<script>
-const ticksContainer = document.getElementById("ticks");
+      const isEmbedded = window.self !== window.top;
+      if (isEmbedded) document.body.classList.add('is-embedded');
 
-for (let i = 0; i < 12; i++) {
-  const tick = document.createElement("div");
-  tick.className = "tick";
+      const state = {
+        is24Hour: false,
+        showSeconds: false,
+        soundEnabled: false,
+        currentHours: null,
+        currentMinutes: null,
+        audioCtx: null
+      };
 
-  if (i % 3 === 0) {
-    tick.classList.add("major");
-  }
+      const hoursCard = document.getElementById('hours-card');
+      const minutesCard = document.getElementById('minutes-card');
+      const periodLabel = document.getElementById('period-label');
+      const secondsLabel = document.getElementById('seconds-label');
+      const controlsBar = document.getElementById('controls-bar');
+      const toastEl = document.getElementById('toast');
 
-  tick.style.transform = `rotate(${i * 30}deg)`;
-  ticksContainer.appendChild(tick);
-}
+      const toggleFormatBtn = document.getElementById('toggle-format');
+      const toggleSecondsBtn = document.getElementById('toggle-seconds');
+      const toggleSoundBtn = document.getElementById('toggle-sound');
+      const testFlipBtn = document.getElementById('test-flip');
+      const toggleFullscreenBtn = document.getElementById('toggle-fullscreen');
 
-function update() {
-  const now = new Date();
+      let hideBarTimer = null;
+      function showControlsTemporarily(ms = 1800) {
+        controlsBar.classList.add('is-visible');
+        clearTimeout(hideBarTimer);
+        hideBarTimer = setTimeout(() => {
+          controlsBar.classList.remove('is-visible');
+        }, ms);
+      }
 
-  const h = now.getHours();
-  const m = now.getMinutes();
-  const s = now.getSeconds();
-  const ms = now.getMilliseconds();
+      document.addEventListener('pointermove', () => showControlsTemporarily(1800), { passive: true });
+      document.addEventListener('pointerdown', () => showControlsTemporarily(2200), { passive: true });
+      document.addEventListener('pointerleave', () => {
+        clearTimeout(hideBarTimer);
+        controlsBar.classList.remove('is-visible');
+      });
 
-  const ampm = h >= 12 ? "PM" : "AM";
-  const displayHour = h % 12 || 12;
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 1400);
+      }
 
-  document.getElementById("hour").style.transform =
-    `rotate(${(h % 12) * 30 + m * 0.5}deg)`;
+      function playFlipSound() {
+        if (!state.soundEnabled) return;
+        try {
+          if (!state.audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            state.audioCtx = new AudioCtx();
+          }
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+          const now = state.audioCtx.currentTime;
+          const len = Math.floor(state.audioCtx.sampleRate * 0.035);
+          const buf = state.audioCtx.createBuffer(1, len, state.audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+          const src = state.audioCtx.createBufferSource();
+          src.buffer = buf;
+          const filter = state.audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1250, now);
+          filter.Q.setValueAtTime(1.4, now);
+          const gain = state.audioCtx.createGain();
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          src.start(now);
+        } catch (_) {}
+      }
 
-  document.getElementById("minute").style.transform =
-    `rotate(${m * 6 + s * 0.1}deg)`;
+      function createFlipController(cardEl) {
+        const staticTop = cardEl.querySelector('[data-role="static-top"]');
+        const staticBottom = cardEl.querySelector('[data-role="static-bottom"]');
+        const flapTopEl = cardEl.querySelector('.flap-top');
+        const flapBottomEl = cardEl.querySelector('.flap-bottom');
+        const flapTop = cardEl.querySelector('[data-role="flap-top"]');
+        const flapBottom = cardEl.querySelector('[data-role="flap-bottom"]');
 
-  document.getElementById("second").style.transform =
-    `rotate(${s * 6 + ms * 0.006}deg)`;
+        let currentValue = staticTop.textContent;
+        let isFlipping = false;
+        let pendingValue = null;
 
-  document.getElementById("digital").textContent =
-    `${String(displayHour).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+        function setImmediate(value) {
+          isFlipping = false;
+          pendingValue = null;
+          cardEl.classList.remove('is-flipping');
+          currentValue = value;
+          staticTop.textContent = value;
+          staticBottom.textContent = value;
+          flapTop.textContent = value;
+          flapBottom.textContent = value;
+        }
 
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        function finishFlip(targetValue) {
+          staticTop.textContent = targetValue;
+          staticBottom.textContent = targetValue;
+          flapTop.textContent = targetValue;
+          flapBottom.textContent = targetValue;
+          cardEl.classList.remove('is-flipping');
+          currentValue = targetValue;
+          isFlipping = false;
+          if (pendingValue !== null && pendingValue !== currentValue) {
+            const next = pendingValue;
+            pendingValue = null;
+            flipTo(next);
+          }
+        }
 
-  document.getElementById("date").textContent =
-    `${days[now.getDay()]} ${months[now.getMonth()]} ${now.getDate()}`;
+        flapBottomEl.addEventListener('animationend', (e) => {
+          if (e.animationName === 'unfoldBottom' && isFlipping) finishFlip(flapBottom.textContent);
+        });
 
-  requestAnimationFrame(update);
-}
+        function flipTo(nextValue) {
+          if (nextValue === currentValue && !isFlipping) return;
+          if (isFlipping) { pendingValue = nextValue; return; }
+          isFlipping = true;
+          const prevValue = currentValue;
+          staticTop.textContent = nextValue;
+          staticBottom.textContent = prevValue;
+          flapTop.textContent = prevValue;
+          flapBottom.textContent = nextValue;
+          cardEl.classList.remove('is-flipping');
+          void flapTopEl.offsetWidth;
+          cardEl.classList.add('is-flipping');
+          playFlipSound();
+        }
 
-requestAnimationFrame(update);
-</script>
+        return { setImmediate, flipTo };
+      }
 
+      const hoursController = createFlipController(hoursCard);
+      const minutesController = createFlipController(minutesCard);
+
+      function formatTime(date) {
+        const rawHours = date.getHours();
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        let hoursStr, period = '';
+        if (state.is24Hour) {
+          hoursStr = String(rawHours).padStart(2, '0');
+        } else {
+          period = rawHours >= 12 ? 'PM' : 'AM';
+          hoursStr = String(rawHours % 12 || 12);
+        }
+        return { hoursStr, minutes, seconds, period };
+      }
+
+      function syncClock(initial = false) {
+        const { hoursStr, minutes, seconds, period } = formatTime(new Date());
+        secondsLabel.textContent = seconds;
+        periodLabel.style.display = state.is24Hour ? 'none' : '';
+        if (!state.is24Hour) periodLabel.textContent = period;
+        if (initial) {
+          hoursController.setImmediate(hoursStr);
+          minutesController.setImmediate(minutes);
+        } else {
+          if (hoursStr !== state.currentHours) hoursController.flipTo(hoursStr);
+          if (minutes !== state.currentMinutes) minutesController.flipTo(minutes);
+        }
+        state.currentHours = hoursStr;
+        state.currentMinutes = minutes;
+      }
+
+      toggleFormatBtn.addEventListener('click', (e) => {
+        state.is24Hour = !state.is24Hour;
+        toggleFormatBtn.setAttribute('aria-pressed', String(state.is24Hour));
+        toggleFormatBtn.textContent = state.is24Hour ? '24H' : '12H';
+        syncClock(true);
+        showToast(state.is24Hour ? '24-hour' : '12-hour');
+        e.currentTarget.blur();
+        showControlsTemporarily(900);
+      });
+
+      toggleSecondsBtn.addEventListener('click', (e) => {
+        state.showSeconds = !state.showSeconds;
+        toggleSecondsBtn.setAttribute('aria-pressed', String(state.showSeconds));
+        minutesCard.classList.toggle('show-seconds', state.showSeconds);
+        showToast(state.showSeconds ? 'Seconds on' : 'Seconds off');
+        e.currentTarget.blur();
+        showControlsTemporarily(900);
+      });
+
+      toggleSoundBtn.addEventListener('click', (e) => {
+        state.soundEnabled = !state.soundEnabled;
+        toggleSoundBtn.setAttribute('aria-pressed', String(state.soundEnabled));
+        if (state.soundEnabled) playFlipSound();
+        showToast(state.soundEnabled ? 'Sound on' : 'Sound off');
+        e.currentTarget.blur();
+        showControlsTemporarily(900);
+      });
+
+      testFlipBtn.addEventListener('click', (e) => {
+        const nextMin = String((parseInt(state.currentMinutes || '0', 10) + 1) % 60).padStart(2, '0');
+        minutesController.flipTo(nextMin);
+        setTimeout(() => minutesController.flipTo(state.currentMinutes), 900);
+        e.currentTarget.blur();
+        showControlsTemporarily(900);
+      });
+
+      toggleFullscreenBtn.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (_) {
+          showToast('Fullscreen unavailable');
+        }
+        btn.blur();
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        toggleFullscreenBtn.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+      });
+
+      syncClock(true);
+      setInterval(() => syncClock(false), 250);
+    })();
+  </script>
 </body>
 </html>
