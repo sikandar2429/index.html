@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Minimal Clock</title>
 
 <style>
@@ -14,12 +15,12 @@
 }
 
 html, body {
-  background: transparent;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
 }
 
 body {
-  width: 100%;
-  height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -31,7 +32,6 @@ body {
   width: 260px;
   height: 260px;
   position: relative;
-  background: transparent;
 }
 
 .ticks {
@@ -44,7 +44,7 @@ body {
   position: absolute;
   width: 1.5px;
   height: 9px;
-  background: #ffffff;
+  background: var(--clock-color);
   opacity: 0.35;
   left: 50%;
   top: 0;
@@ -68,7 +68,7 @@ body {
 .hand {
   position: absolute;
   left: 50%;
-  background: #ffffff;
+  background: var(--clock-color);
   border-radius: 10px;
 }
 
@@ -102,7 +102,7 @@ body {
   position: absolute;
   width: 8px;
   height: 8px;
-  background: #ffffff;
+  background: var(--clock-color);
   border-radius: 50%;
   left: 50%;
   top: 50%;
@@ -126,7 +126,7 @@ body {
   font-size: 27px;
   font-weight: normal;
   letter-spacing: 0.5px;
-  color: #ffffff;
+  color: var(--clock-color);
   white-space: nowrap;
 }
 
@@ -134,8 +134,22 @@ body {
   margin-top: 5px;
   font-family: 'Courier New', monospace;
   font-size: 14px;
-  color: #777777;
+  color: var(--date-color);
   white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --clock-color: #ffffff;
+    --date-color: #777777;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --clock-color: #191919;
+    --date-color: #777777;
+  }
 }
 </style>
 </head>
@@ -185,18 +199,14 @@ function update() {
   const ampm = h >= 12 ? "PM" : "AM";
   const displayHour = h % 12 || 12;
 
-  const secondAngle = s * 6 + ms * 0.006;
-  const minuteAngle = m * 6 + s * 0.1;
-  const hourAngle = (h % 12) * 30 + m * 0.5;
-
   document.getElementById("hour").style.transform =
-    `rotate(${hourAngle}deg)`;
+    `rotate(${(h % 12) * 30 + m * 0.5}deg)`;
 
   document.getElementById("minute").style.transform =
-    `rotate(${minuteAngle}deg)`;
+    `rotate(${m * 6 + s * 0.1}deg)`;
 
   document.getElementById("second").style.transform =
-    `rotate(${secondAngle}deg)`;
+    `rotate(${s * 6 + ms * 0.006}deg)`;
 
   document.getElementById("digital").textContent =
     `${String(displayHour).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
