@@ -3,205 +3,638 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JEE 2027 Countdown & Quick Links</title>
+<title>Pixel Clock & Quick Links</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
   * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
   }
 
-  body {
-    width: 100vw;
-    height: 100vh;
+  html, body {
+    width: 100%;
+    height: 100%;
     background: #191919;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 22px;
     overflow: hidden;
     user-select: none;
-    font-family: Inter, Arial, sans-serif;
+    padding: 12px;
+    font-family: 'Press Start 2P', monospace;
   }
 
-  /* Countdown Cards */
+  .widget {
+    position: relative;
+    width: 100%;
+    max-width: 396px;
+    background: #161b18;
+    border: 2px solid #293e31;
+    box-shadow:
+      inset 0 2px 0 0 #263b2e,
+      inset 0 -2px 0 0 #0e1410,
+      0 6px 0 0 #0b100d;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: fade-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Four-corner square pixel rivets on outer frame */
+  .widget::before,
+  .widget::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #3b5d47;
+    box-shadow: 0 92px 0 0 #283f31;
+    pointer-events: none;
+  }
+  .widget::before { top: 4px; left: 4px; }
+  .widget::after { top: 4px; right: 4px; }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Subtle Top Greeting Strip */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: #86efac;
+    text-transform: uppercase;
+  }
+
+  .greeting-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tod-icon {
+    width: 12px;
+    height: 12px;
+    display: block;
+    shape-rendering: crispEdges;
+  }
+
+  .mode-hint {
+    color: #638d72;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    background: #1b241e;
+    border: 1px solid #2b4234;
+    padding: 1px 6px;
+  }
+
+  /* Stepped Pixel Clock Cards */
   .wrap {
     display: flex;
-    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
   }
 
   .card {
     position: relative;
-    width: 92px;
-    height: 102px;
-    background: #202422;
-    border: 1px solid #2b332f;
-    border-radius: 18px;
-    color: #fff;
-    box-shadow: 0 0 12px rgba(74, 222, 128, 0.08), 0 8px 18px rgba(0, 0, 0, 0.35);
+    flex: 1;
+    height: 92px;
+    background: linear-gradient(180deg, #212d26 0%, #161f1a 100%);
+    border: 2px solid #2f4d3a;
+    box-shadow:
+      inset 0 3px 0 0 #4ADE80,
+      inset 2px 0 0 0 #294032,
+      inset -2px -3px 0 0 #0e1612,
+      0 4px 0 0 #0b100d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 5px;
+    perspective: 260px;
+    transition: border-color 180ms ease, background 180ms ease;
+  }
+
+  .card::before,
+  .card::after {
+    content: '';
+    position: absolute;
+    width: 3px;
+    height: 3px;
   }
 
   .card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: #4ADE80;
-    border-radius: 18px 18px 0 0;
+    top: 5px;
+    left: 5px;
+    background: #86efac;
+  }
+
+  .card::after {
+    bottom: 4px;
+    right: 4px;
+    background: #2f4d3a;
+  }
+
+  .card.flipping {
+    border-color: #4ADE80;
+    background: linear-gradient(180deg, #26362c 0%, #18231d 100%);
+  }
+
+  .card.mer-card {
+    flex: 0 0 60px;
+    background: linear-gradient(180deg, #1b2b21 0%, #121c16 100%);
+    border-color: #3e694d;
+    box-shadow:
+      inset 0 3px 0 0 #86efac,
+      inset 2px 0 0 0 #22382a,
+      inset -2px -3px 0 0 #0c140f,
+      0 4px 0 0 #0b100d;
+    cursor: pointer;
+    outline: none;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background 160ms ease;
+  }
+
+  .card.mer-card:hover {
+    border-color: #4ADE80;
+    background: linear-gradient(180deg, #22382a 0%, #15221a 100%);
+    transform: translateY(-2px);
+  }
+
+  .card.mer-card:focus-visible {
+    border-color: #bbf7d0;
+    box-shadow:
+      inset 0 3px 0 0 #bbf7d0,
+      0 0 0 2px #4ADE80,
+      0 4px 0 0 #0b100d;
+  }
+
+  .card.mer-card:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 0 0 #86efac,
+      inset 0 -1px 0 0 #0c140f,
+      0 2px 0 0 #0b100d;
   }
 
   .num {
-    position: absolute;
-    top: 18px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: 46px;
-    font-weight: 700;
+    position: relative;
+    font-size: 24px;
     line-height: 1;
     color: #4ADE80;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+    transform-origin: center;
+    backface-visibility: hidden;
+  }
+
+  /* Smooth mechanical flip animation */
+  .num.flip {
+    animation: smooth-flip 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes smooth-flip {
+    0% {
+      transform: rotateX(-70deg) scale(0.95);
+      opacity: 0.2;
+      color: #dcfce7;
+    }
+    60% {
+      transform: rotateX(10deg) scale(1.02);
+      opacity: 1;
+      color: #86efac;
+    }
+    100% {
+      transform: rotateX(0deg) scale(1);
+      opacity: 1;
+      color: #4ADE80;
+    }
+  }
+
+  .mer-card .num {
+    font-size: 13px;
+    color: #dcfce7;
   }
 
   .label {
-    position: absolute;
-    bottom: 10px;
-    width: 100%;
-    text-align: center;
-    color: #A7F3D0;
-    font-size: 11px;
-    letter-spacing: 1px;
+    margin-top: 10px;
+    color: #86efac;
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    letter-spacing: 2px;
     text-transform: uppercase;
   }
 
-  /* Button Bar */
-  .button-container {
+  .colon {
+    font-size: 15px;
+    color: #4ADE80;
+    padding-bottom: 12px;
+    animation: soft-pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes soft-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  /* Info Strip: Date + Small Block Meter + Live Pip */
+  .meta-row {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 10px;
+    background: #1b241e;
+    border: 2px solid #2b4234;
+    box-shadow:
+      inset 0 2px 0 0 #23362a,
+      inset 0 -2px 0 0 #101713,
+      0 3px 0 0 #0b100d;
+    padding: 6px 12px;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #bbf7d0;
+    text-transform: uppercase;
+  }
+
+  .meta-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sec-blocks {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .sec-block {
+    width: 6px;
+    height: 10px;
+    background: #213327;
+    border: 1px solid #355440;
+    transition: background 240ms ease, border-color 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sec-block.active {
+    background: #4ADE80;
+    border-color: #bbf7d0;
+  }
+
+  .sec-block.pulse {
+    transform: scaleY(1.25);
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 15px;
+    color: #4ADE80;
+  }
+
+  .live-pip {
+    width: 7px;
+    height: 7px;
+    background: #4ADE80;
+    animation: soft-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* Square Quick Action Buttons */
+  .button-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
   }
 
   .button-link {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 8px 16px;
-    background: transparent;
-    border: 1px solid #1c3d2d;
-    border-radius: 50px;
+    gap: 7px;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #212d26 0%, #161f1a 100%);
+    border: 2px solid #2f4d3a;
+    box-shadow:
+      inset 0 2px 0 0 #2e4e3a,
+      inset 0 -2px 0 0 #0f1813,
+      0 3px 0 0 #0b100d;
     text-decoration: none;
-    transition: all 0.2s ease-in-out;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms ease,
+      background 160ms ease,
+      box-shadow 140ms ease;
     cursor: pointer;
   }
 
   .icon-svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     display: block;
+    flex-shrink: 0;
+  }
+
+  .examside-icon,
+  .examtro-icon {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    font-weight: bold;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: filter 140ms ease;
   }
 
   .examside-icon {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11px;
-    font-weight: bold;
-    color: #ffffff;
-    background: #0073e6;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    color: #0c1610;
+    background: #4ADE80;
+    border: 1px solid #bbf7d0;
   }
 
   .examtro-icon {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11px;
-    font-weight: bold;
-    color: #ffffff;
-    background: #8A2BE2;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    color: #dcfce7;
+    background: #166534;
+    border: 1px solid #4ADE80;
   }
 
   .button-text {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 14px;
-    color: #ffffff;
-    letter-spacing: 0.5px;
+    font-family: 'VT323', monospace;
+    font-size: 19px;
+    line-height: 1;
+    color: #e7f9ee;
+    letter-spacing: 0.8px;
     white-space: nowrap;
   }
 
   .button-link:hover {
-    background: rgba(77, 171, 122, 0.05);
-    border-color: #4DAB7A;
-    box-shadow: 0 0 10px rgba(77, 171, 122, 0.15);
+    background: linear-gradient(180deg, #273a2f 0%, #1a2720 100%);
+    border-color: #4ADE80;
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 2px 0 0 #4ADE80,
+      inset 0 -2px 0 0 #15241b,
+      0 5px 0 0 #0b100d;
+  }
+
+  .button-link:focus-visible {
+    outline: none;
+    border-color: #bbf7d0;
+    box-shadow:
+      inset 0 2px 0 0 #bbf7d0,
+      0 0 0 2px #4ADE80,
+      0 3px 0 0 #0b100d;
+  }
+
+  .button-link:hover .button-text {
+    color: #ffffff;
+  }
+
+  .button-link:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 0 #2d4a38,
+      0 1px 0 0 #0b100d;
+  }
+
+  /* Compact scaling for narrow Notion columns */
+  @media (max-width: 360px) {
+    .widget { padding: 10px; gap: 8px; }
+    .card { height: 78px; }
+    .card.mer-card { flex-basis: 50px; }
+    .num { font-size: 19px; }
+    .button-container { gap: 6px; }
+    .button-link { padding: 7px 6px; gap: 5px; }
+    .button-text { font-size: 17px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .widget,
+    .colon,
+    .live-pip,
+    .num.flip {
+      animation: none;
+    }
+    .sec-block,
+    .button-link,
+    .card.mer-card {
+      transition: none;
+    }
   }
 </style>
 </head>
 <body>
 
-  <!-- Countdown Timer -->
-  <div class="wrap" id="w"></div>
+  <div class="widget">
+    <div class="top-bar">
+      <div class="greeting-wrap">
+        <svg class="tod-icon" id="tod-icon" viewBox="0 0 8 8" xmlns="http://www.w3.org/2000/svg"></svg>
+        <span id="greeting">GOOD DAY</span>
+      </div>
+      <span class="mode-hint" id="mode-hint">12H</span>
+    </div>
 
-  <!-- Quick Action Buttons -->
-  <div class="button-container">
-    <!-- 1. PW Button -->
-    <a href="https://www.pw.live" target="_blank" class="button-link">
-      <svg class="icon-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="50" cy="50" r="48" fill="#0D0D0D"/>
-        <text x="49" y="62"
-              font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-              font-size="36"
-              font-weight="900"
-              fill="#FFFFFF"
-              text-anchor="middle"
-              letter-spacing="-1.5px">PW</text>
-      </svg>
-      <span class="button-text">PW</span>
-    </a>
+    <div class="wrap">
+      <div class="card" id="card-hrs"><div class="num" id="hrs">00</div><div class="label">HRS</div></div>
+      <div class="colon">:</div>
+      <div class="card" id="card-mins"><div class="num" id="mins">00</div><div class="label">MIN</div></div>
+      <div class="colon">:</div>
+      <div class="card" id="card-secs"><div class="num" id="secs">00</div><div class="label">SEC</div></div>
+      <div class="card mer-card" id="toggle-fmt" role="button" tabindex="0" aria-label="Toggle 12-hour or 24-hour format" title="Click to toggle 12h / 24h">
+        <div class="num" id="ampm">AM</div>
+        <div class="label" id="fmt-label">MER</div>
+      </div>
+    </div>
 
-    <!-- 2. ExamSide Button -->
-    <a href="https://examside.com" target="_blank" class="button-link">
-      <div class="examside-icon">ES</div>
-      <span class="button-text">ExamSide</span>
-    </a>
+    <div class="meta-row">
+      <span id="date">---</span>
+      <div class="meta-right">
+        <div class="sec-blocks" id="sec-blocks" aria-hidden="true">
+          <span class="sec-block"></span>
+          <span class="sec-block"></span>
+          <span class="sec-block"></span>
+          <span class="sec-block"></span>
+          <span class="sec-block"></span>
+          <span class="sec-block"></span>
+        </div>
+        <span class="live-badge"><span class="live-pip"></span>LIVE</span>
+      </div>
+    </div>
 
-    <!-- 3. Examtro Button -->
-    <a href="https://examtro.online" target="_blank" class="button-link">
-      <div class="examtro-icon">ET</div>
-      <span class="button-text">Examtro</span>
-    </a>
+    <div class="button-container">
+      <a href="https://www.pw.live" target="_blank" rel="noopener noreferrer" class="button-link">
+        <svg class="icon-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="92" height="92" fill="#0f2117" stroke="#4ADE80" stroke-width="8"/>
+          <text x="50" y="64"
+                font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+                font-size="38"
+                font-weight="900"
+                fill="#dcfce7"
+                text-anchor="middle"
+                letter-spacing="-1.5px">PW</text>
+        </svg>
+        <span class="button-text">PW</span>
+      </a>
+
+      <a href="https://examside.com" target="_blank" rel="noopener noreferrer" class="button-link">
+        <div class="examside-icon">ES</div>
+        <span class="button-text">ExamSide</span>
+      </a>
+
+      <a href="https://examtro.online" target="_blank" rel="noopener noreferrer" class="button-link">
+        <div class="examtro-icon">ET</div>
+        <span class="button-text">Examtro</span>
+      </a>
+    </div>
   </div>
 
 <script>
-  const w = document.getElementById("w");
-  ["Days", "Hours", "Mins", "Secs"].forEach((l, i) =>
-    w.insertAdjacentHTML("beforeend", `<div class="card"><div class="num" id="n${i}">00</div><div class="label">${l}</div></div>`)
-  );
-  const target = new Date(2027, 0, 20, 0, 0, 0).getTime();
-  function tick() {
-    let d = Math.max(0, target - Date.now());
-    let vals = [
-      Math.floor(d / 86400000),
-      Math.floor((d % 86400000) / 3600000),
-      Math.floor((d % 3600000) / 60000),
-      Math.floor((d % 60000) / 1000)
-    ];
-    vals.forEach((v, i) => (document.getElementById("n" + i).textContent = String(v).padStart(2, "0")));
+  const STORAGE_KEY = "pixel_clock_24h";
+  let is24Hour = false;
+  try {
+    is24Hour = localStorage.getItem(STORAGE_KEY) === "1";
+  } catch (_) {}
+
+  const prevValues = { hrs: null, mins: null, secs: null, ampm: null };
+  const flipTimers = new Map();
+  const blockTimers = new WeakMap();
+  let prevLitCount = -1;
+  let tickTimer = null;
+
+  const blocks = Array.from(document.querySelectorAll("#sec-blocks .sec-block"));
+  const todIcon = document.getElementById("tod-icon");
+  const toggleBtn = document.getElementById("toggle-fmt");
+
+  const ICONS = {
+    sun: '<rect x="3" y="0" width="2" height="1" fill="#4ADE80"/><rect x="3" y="7" width="2" height="1" fill="#4ADE80"/><rect x="0" y="3" width="1" height="2" fill="#4ADE80"/><rect x="7" y="3" width="1" height="2" fill="#4ADE80"/><rect x="2" y="2" width="4" height="4" fill="#86efac"/>',
+    moon: '<rect x="2" y="1" width="3" height="1" fill="#86efac"/><rect x="1" y="2" width="2" height="4" fill="#86efac"/><rect x="2" y="6" width="4" height="1" fill="#86efac"/><rect x="5" y="5" width="1" height="1" fill="#4ADE80"/>'
+  };
+
+  function flipElement(numId, cardId, nextVal) {
+    const numEl = document.getElementById(numId);
+    const cardEl = cardId ? document.getElementById(cardId) : null;
+    if (prevValues[numId] !== null && prevValues[numId] !== nextVal) {
+      if (flipTimers.has(numId)) clearTimeout(flipTimers.get(numId));
+      numEl.classList.remove("flip");
+      if (cardEl) cardEl.classList.remove("flipping");
+      void numEl.offsetWidth;
+      numEl.classList.add("flip");
+      if (cardEl) cardEl.classList.add("flipping");
+      flipTimers.set(numId, setTimeout(() => {
+        numEl.classList.remove("flip");
+        if (cardEl) cardEl.classList.remove("flipping");
+        flipTimers.delete(numId);
+      }, 340));
+    }
+    numEl.textContent = nextVal;
+    prevValues[numId] = nextVal;
   }
-  tick();
-  setInterval(tick, 1000);
+
+  function toggleFormat() {
+    is24Hour = !is24Hour;
+    try {
+      localStorage.setItem(STORAGE_KEY, is24Hour ? "1" : "0");
+    } catch (_) {}
+    updateClock();
+  }
+
+  toggleBtn.addEventListener("click", toggleFormat);
+  toggleBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleFormat();
+    }
+  });
+
+  function updateClock() {
+    const now = new Date();
+    const rawHours = now.getHours();
+    const mins = now.getMinutes();
+    const secs = now.getSeconds();
+
+    let greeting = "GOOD NIGHT";
+    let isDay = false;
+    if (rawHours >= 5 && rawHours < 12) { greeting = "GOOD MORNING"; isDay = true; }
+    else if (rawHours >= 12 && rawHours < 17) { greeting = "GOOD AFTERNOON"; isDay = true; }
+    else if (rawHours >= 17 && rawHours < 21) { greeting = "GOOD EVENING"; isDay = false; }
+    document.getElementById("greeting").textContent = greeting;
+    todIcon.innerHTML = isDay ? ICONS.sun : ICONS.moon;
+
+    let displayHours = rawHours;
+    let merText = "AM";
+    if (is24Hour) {
+      merText = "24H";
+      document.getElementById("fmt-label").textContent = "FMT";
+      document.getElementById("mode-hint").textContent = "24H";
+    } else {
+      merText = rawHours >= 12 ? "PM" : "AM";
+      displayHours = rawHours % 12 || 12;
+      document.getElementById("fmt-label").textContent = "MER";
+      document.getElementById("mode-hint").textContent = "12H";
+    }
+
+    flipElement("hrs", "card-hrs", String(displayHours).padStart(2, "0"));
+    flipElement("mins", "card-mins", String(mins).padStart(2, "0"));
+    flipElement("secs", "card-secs", String(secs).padStart(2, "0"));
+    flipElement("ampm", "toggle-fmt", merText);
+
+    const litCount = Math.floor(secs / 10) + 1;
+    blocks.forEach((el, idx) => {
+      const isLit = idx < litCount;
+      el.classList.toggle("active", isLit);
+      if (prevLitCount !== -1 && litCount > prevLitCount && idx === litCount - 1) {
+        if (blockTimers.has(el)) clearTimeout(blockTimers.get(el));
+        el.classList.add("pulse");
+        blockTimers.set(el, setTimeout(() => {
+          el.classList.remove("pulse");
+          blockTimers.delete(el);
+        }, 260));
+      }
+    });
+    prevLitCount = litCount;
+
+    const options = { weekday: "short", month: "short", day: "2-digit" };
+    document.getElementById("date").textContent = now.toLocaleDateString("en-US", options).toUpperCase();
+  }
+
+  function scheduleNextTick() {
+    if (tickTimer) clearTimeout(tickTimer);
+    const delay = 1000 - (Date.now() % 1000);
+    tickTimer = setTimeout(() => {
+      updateClock();
+      scheduleNextTick();
+    }, delay);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      updateClock();
+      scheduleNextTick();
+    }
+  });
+
+  updateClock();
+  scheduleNextTick();
 </script>
 </body>
 </html>
